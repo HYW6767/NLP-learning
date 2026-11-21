@@ -69,25 +69,31 @@ def randmakedata(min,max,B,L_min,L_max):
 
 def test(min,max,L_min,L_max,n,model,device):
         correct=0
+        tok_correct=0
+        tok_total=0
         for i in range(1,n+1):
             model.eval()
             print(f"---------test{i}---------")
             L=random.randint(L_min,L_max)
             x=torch.randint(min,max,(1,L)).to(device)
             # x=torch.tensor([9,4,11,19,7,9,7,16,3,12,2,19])
-            x_re=reverse(x).squeeze(0).tolist()
+            x_re=reverse(x).squeeze(0).to(device)
             pred=model(x).argmax(dim=-1)
-            pred=pred[0].squeeze(0).tolist()
+            pred=pred[0].squeeze(0).to(device)
+            n_ok = (pred == x_re).sum().item()
+            tok_correct += n_ok
+            tok_total += L
             print(f"input:{x.squeeze(0).tolist()}")
-            print(f"target:{x_re}")
-            print(f"pred:{pred}")
-            if pred==x_re:
+            print(f"target:{x_re.tolist()}")
+            print(f"pred:{pred.tolist()}")
+            if pred.tolist()==x_re.tolist():
                 print("correct")
                 correct+=1
             else:
                 print("wrong")
+        
         acc=correct/n
-        print(f"本次测试共{n}次，综合准确率{acc*100}%")
+        print(f"本次测试共{n}次，综合准确率{acc*100:.2f}%，token准确率为{tok_correct/tok_total*100:.2f}%")
 
 
 class TaskHeader(nn.Module):
