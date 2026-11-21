@@ -67,6 +67,28 @@ def randmakedata(min,max,B,L_min,L_max):
             
             return task_data,target_data,mask
 
+def test(min,max,L_min,L_max,n,model,device):
+        correct=0
+        for i in range(1,n+1):
+            model.eval()
+            print(f"---------test{i}---------")
+            L=random.randint(L_min,L_max)
+            x=torch.randint(min,max,(1,L)).to(device)
+            # x=torch.tensor([9,4,11,19,7,9,7,16,3,12,2,19])
+            x_re=reverse(x).squeeze(0).tolist()
+            pred=model(x).argmax(dim=-1)
+            pred=pred[0].squeeze(0).tolist()
+            print(f"input:{x.squeeze(0).tolist()}")
+            print(f"target:{x_re}")
+            print(f"pred:{pred}")
+            if pred==x_re:
+                print("correct")
+                correct+=1
+            else:
+                print("wrong")
+        acc=correct/n
+        print(f"本次测试共{n}次，综合准确率{acc*100}%")
+
 
 class TaskHeader(nn.Module):
     def __init__(self,vocab_size,d_model=768,dropout=0.1,h=12,n_layer=12,max_len=512):
@@ -82,6 +104,8 @@ class TaskHeader(nn.Module):
 def main():
 
     DEVICE="cuda" if torch.cuda.is_available() else "cpu"
+
+    print(f"使用设备：{DEVICE}")
 
     V=20
     
@@ -100,6 +124,8 @@ def main():
     EPOCHS=200
 
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+    print("开始训练")
 
     for epoch in range(1,EPOCHS+1):
         model.train()
@@ -131,32 +157,21 @@ def main():
 
     torch.save(model_fig,f"../experiments/checkpoints/toy_task/{model_fig['name']}_epoch{model_fig['epoch']}.pth")
 
+    
+    # print("---------test2---------")
+    # x=torch.tensor([9,4,19,13,7,8,2]).unsqueeze(0).to(DEVICE)
+    # x_re=reverse(x).squeeze(0).tolist()
+    # pred=model(x).argmax(dim=-1)
+    # pred=pred[0].tolist()
+    # print(f"input:{x.squeeze(0).tolist()}")
+    # print(f"target:{x_re}")
+    # print(f"pred:{pred}")
+    # if pred==x_re:
+    #     print("correct")
+    # else:
+    #     print("wrong")
 
-    model.eval()
-    print("---------test1---------")
-    x=torch.tensor([9,4,11,19,7,9,7,16,3,12,2,19]).unsqueeze(0).to(DEVICE)
-    x_re=reverse(x).tolist()
-    pred=model(x).argmax(dim=-1)
-    pred=pred[0].squeeze(0).tolist()
-    print(f"input:{x.squeeze(0).tolist()}")
-    print(f"target:{x_re}")
-    print(f"pred:{pred}")
-    if pred==x_re:
-        print("correct")
-    else:
-        print("wrong")
-    print("---------test2---------")
-    x=torch.tensor([9,4,19,13,7,8,2]).unsqueeze(0).to(DEVICE)
-    x_re=reverse(x).squeeze(0).tolist()
-    pred=model(x).argmax(dim=-1)
-    pred=pred[0].tolist()
-    print(f"input:{x.squeeze(0).tolist()}")
-    print(f"target:{x_re}")
-    print(f"pred:{pred}")
-    if pred==x_re:
-        print("correct")
-    else:
-        print("wrong")
+    test(0,V,L_min,L_max,10,model,DEVICE)
 
 if __name__=="__main__":
     main()
