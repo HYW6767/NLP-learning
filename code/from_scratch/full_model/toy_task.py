@@ -127,7 +127,7 @@ def main():
 
     criterion=nn.CrossEntropyLoss()
 
-    EPOCHS=200
+    EPOCHS=500
 
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 
