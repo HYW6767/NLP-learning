@@ -1,0 +1,56 @@
+# ============================================================
+#  Transformer_learning 的 .gitignore
+# ============================================================
+
+# ---------- Python 缓存 / 编译产物 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- 模型权重（体积大、每次训练都变）----------
+# 保留 experiments/checkpoints/**/README.md，只排除权重文件
+experiments/checkpoints/**/*.pth
+experiments/checkpoints/**/*.pt
+experiments/checkpoints/**/*.ckpt
+experiments/checkpoints/**/*.bin
+*.safetensors
+
+# ---------- 用户指定排除 ----------
+
+notes
+_10_notes_old/
+.obsidian/
+
+# ---------- 编辑器 / IDE ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---------- 备份 / 临时文件 ----------
+*.bak
+*.tmp
+*.orig
+*.log
+
+# ---------- 操作系统 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- 大数据文件（以后可能有）----------
+data/_linked/
+data/**/*.parquet
+data/**/*.arrow
