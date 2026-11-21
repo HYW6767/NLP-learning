@@ -1,80 +1,91 @@
-# Transformer_learning
+# NLP-learning
 
-NLP / Transformer 学习工作区。**只放 Transformer / NLP 主线的内容**。
+从零手写 Transformer 的学习项目。**只放 Transformer / NLP 主线的内容**。
 
-> **当前阶段**：阶段 0（tokenizer 基础）→ 阶段 1（手写 Transformer）
-> **学习路线**：见 [`notes/transformer/NLP学习路径.md`](notes/transformer/NLP学习路径.md)
+> **当前进度**：阶段 0（tokenizer）✅ → 阶段 1（手写 Transformer）✅ → 阶段 2/3 待开始
+> **实验记录**：见 [`experiments/runs/`](experiments/runs/README.md)
 
-## 目录结构
-
-```
-~/Transformer_learning/
-├── README.md                   # 本文件
-├── inbox/                      # 收件箱：随手存的先扔这，每周清一次
-├── notes/                      # 笔记（符号链接 → /mnt/f/lingrui/ML/notes）
-│   ├── transformer/            # Transformer / NLP 主线
-│   ├── cv/                     # 视觉（ResNet、去雨）
-│   └── misc/                   # 杂记
-├── papers/                     # 论文译文 + 图 + PDF（扁平放，不分子目录）
-├── code/                       # 代码（只放 NLP 主线）
-│   ├── from_scratch/           # ★ 手写实现（阶段 1）
-│   │   ├── attention/          # 缩放点积注意力
-│   │   ├── multi_head/         # 多头注意力
-│   │   ├── encoder/            # Encoder 层 + 位置编码
-│   │   └── full_model/         # 完整模型 + toy 任务
-│   └── cmrc2018_qa/            # QA 微调（阶段 3）
-├── data/                       # 数据集
-│   ├── cmrc2018/               # 小数据集实放
-│   └── _linked/                # 大数据软链接（指向 /mnt/f，不占 WSL 空间）
-├── experiments/                # 实验产物
-│   ├── runs/                   # 每次训练一个目录：2026-11-11_mlm-baseline/
-│   ├── results/                # 图表、对比图
-│   └── logs/
-├── resources/                  # 课程、书、PDF（只读）
-│   ├── pdfs/
-│   └── courses/
-└── archive/                    # 归档：不用了但不想删的
-```
-
-## 范围约定
-
-**这个目录只放 Transformer / NLP 主线的内容。**
-
-| 放这里 | 不放这里 |
-|---|---|
-| Transformer / BERT 相关笔记 | Titanic 等旧课程练习 |
-| 手写 Transformer 代码 | LSTM demo 等试水代码 |
-| CMRC2018 / QA 项目 | 与 NLP 无关的实验 |
-| NLP 论文译文 | — |
-
-**以前的练习统一放 `~/practice/`**，不要混进来：
+## 仓库内容
 
 ```
-~/practice/
-├── pytorch_basics/             # 阶段 0 试水（basic.py）
-└── ...                         # 以后其他练习
+.
+├── README.md
+├── .gitignore
+├── code/
+│   └── from_scratch/               # 手写实现（阶段 1）
+│       ├── attention/
+│       │   └── attention.py        # 缩放点积注意力
+│       ├── multi_head/
+│       │   └── mha.py              # 多头注意力
+│       ├── encoder/
+│       │   ├── ffn.py              # 前馈网络（4 倍扩展 + GELU）
+│       │   ├── pe.py               # 正弦位置编码
+│       │   └── layer.py            # EncoderLayer（Add&Norm + 两个子层）
+│       └── full_model/
+│           ├── transformer.py      # 完整模型（Embedding + PE + N×Layer + Norm）
+│           └── toy_task.py         # 序列反转任务（验证训练效果）
+└── experiments/
+    ├── checkpoints/
+    │   └── README.md               # 权重命名规范（权重文件本身不入库）
+    └── runs/
+        ├── README.md               # 实验索引
+        └── 2026-11-21_toy_task/
+            └── README.md           # 序列反转的完整实验日志（坍缩诊断 → 修复 → 长度泛化）
 ```
+
+## 运行方式
+
+包结构用**相对导入**，必须从 `code/` 目录以模块方式运行：
+
+```bash
+cd code
+python -m from_scratch.full_model.toy_task
+```
+
+直接 `python toy_task.py` 会报 `ImportError: attempted relative import with no known parent package`——因为相对导入需要包上下文。
 
 ## 代码约定
 
 | 规则 | 说明 |
 |---|---|
-| 一个子目录 = 一个可运行单元 | 进去就能 `python xxx.py`，不依赖上级 |
-| 实验产物写 `experiments/` | 一次实验一个 `runs/<日期>_<名字>/`，含 config + log + checkpoint |
-| `data/_linked/` 是软链接 | **不要往里写东西**，会写到 Windows 盘 |
-| `papers/` 保持扁平 | 几篇译文共用 `paper_images/`，拆子目录会断图 |
+| 一个子目录 = 一个可运行单元 | 进去就能跑，不依赖上级 |
+| 实验产物写 `experiments/` | 一次实验一个 `runs/<日期>_<任务>/`，含日志 |
+| 模型权重写 `checkpoints/` | 固定名 `best.pt` / `last.pt`，配 `config.json` |
+
+## 实验记录
+
+`experiments/runs/2026-11-21_toy_task/README.md` 记录了序列反转任务的完整过程：
+
+| 阶段 | 配置 | 结果 |
+|---|---|---|
+| 第一次 | B=50 | 训练中期坍缩成常数输出，泛化 30% |
+| 第二次 | B=1000，固定 L=12 | **100%** 泛化，但只对 L=12 有效 |
+| 第三次 | 每轮随机单长度 | 短序列 55~65%，L=12 回落到 43% |
+| 第四次 | **padding + mask，一个 batch 内混合长度** | 短序列 85~96%，L=12 79%，**整体 89%** |
+
+关键结论：**数据量和数据多样性决定能否学到规则**，不是模型大小。
 
 ## 环境
 
-| 项 | 路径 |
+| 项 | 版本 |
 |---|---|
-| Python | `~/miniconda3/envs/NLP/bin/python`（3.11.14） |
-| 主要依赖 | transformers 4.57.6 / torch 2.9.1+cu128 |
-| QA 模型 | `/mnt/f/hf-models/uer-roberta-base-chinese-extractive-qa/` |
+| Python | 3.11.14 |
+| torch | 2.9.1+cu128 |
+| transformers | 4.57.6 |
+| GPU | RTX 5070 Laptop（sm_120） |
 
-## 注意
+## 关于 `.gitignore`
 
-本目录在 WSL 的 ext4 里，**Windows 程序打不开**：
+仓库排除了以下内容（不推送到 GitHub）：
 
-- **笔记**：`notes/` 是符号链接，真实位置在 `F:\lingrui\ML\notes`，用 Obsidian 打开 `F:\lingrui\ML` 即可
-- **代码**：用 VS Code Remote-WSL（`code ~/Transformer_learning`）
+| 排除项 | 原因 |
+|---|---|
+| `__pycache__/`、`*.pyc` | Python 缓存 |
+| `experiments/checkpoints/**/*.pth` | 模型权重，体积大且每次训练都变 |
+| `notes`（符号链接） | 指向本地路径，clone 后失效 |
+| `_10_notes_old/`、`.obsidian/` | 旧笔记 / 编辑器配置 |
+| `*.bak`、`*.log` | 备份和日志 |
+
+> GitHub 单文件上限 100MB。BERT base 的 checkpoint 约 387MB，一旦提交会无法 push 且很难从历史里删除，所以从一开始就排除。
+
+**本地工作区另有**（不入库）：`notes/`（Obsidian 笔记）、`data/`（数据集）、`papers/`（论文）、`resources/`（课程）、`inbox/`、`archive/`。
