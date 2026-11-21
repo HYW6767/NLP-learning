@@ -87,10 +87,10 @@ model.eval()
 
 ```bash
 # 看各任务占多少
-du -sh ~/Transformer_learning/experiments/checkpoints/*/
+du -sh ~/NLP-learning/experiments/checkpoints/*/
 
 # 只保留 best 和 last，删掉中间的 epoch 存档
-find ~/Transformer_learning/experiments/checkpoints -name "epoch_*.pt" -delete
+find ~/NLP-learning/experiments/checkpoints -name "epoch_*.pt" -delete
 ```
 
 ## 和其他目录的分工
