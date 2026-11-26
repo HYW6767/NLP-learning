@@ -54,3 +54,6 @@ desktop.ini
 data/_linked/
 data/**/*.parquet
 data/**/*.arrow
+
+# ---------- 数据集（可通过脚本重新下载）----------
+data/cmrc2018/
